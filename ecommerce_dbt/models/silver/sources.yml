@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: BRONZE
+    database: DEV_2_BRONZE_DB
+    schema: ECOMMERCE
+    tables:
+      - name: BRONZE_CUSTOMERS
+      - name: BRONZE_PRODUCTS
+      - name: BRONZE_ORDERS
+      - name: BRONZE_ORDER_ITEMS
+      - name: BRONZE_PAYMENTS

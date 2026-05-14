@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: SILVER
+    database: DEV_3_SILVER_DB
+    schema: ECOMMERCE
+    tables:
+      - name: SILVER_CUSTOMERS
+      - name: SILVER_PRODUCTS
+      - name: SILVER_ORDERS
+      - name: SILVER_ORDER_ITEMS
+      - name: SILVER_PAYMENTS

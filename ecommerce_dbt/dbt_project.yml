@@ -1,0 +1,41 @@
+name: 'ecommerce_dbt'
+version: '1.0.0'
+config-version: 2
+profile: 'ecommerce_dbt'
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths:  ["tests"]
+target-path:  "target"
+clean-targets: ["target"]
+
+models:
+  ecommerce_dbt:
+    bronze:
+      +database:     DEV_2_BRONZE_DB
+      +schema:       ECOMMERCE
+      +materialized: table
+      +tags:         ["bronze"]
+      +pre-hook:
+        - "{{ pre_log() }}"
+      +post-hook:
+        - "{{ post_log() }}"
+
+    silver:
+      +database:     DEV_3_SILVER_DB
+      +schema:       ECOMMERCE
+      +materialized: table
+      +tags:         ["silver"]
+      +pre-hook:
+        - "{{ pre_log() }}"
+      +post-hook:
+        - "{{ post_log() }}"
+
+    gold:
+      +database:     DEV_4_GOLD_DB
+      +schema:       SALES_ANALYTICS
+      +materialized: view
+      +tags:         ["gold"]
+      +pre-hook:
+        - "{{ pre_log() }}"
+      +post-hook:
+        - "{{ post_log() }}"

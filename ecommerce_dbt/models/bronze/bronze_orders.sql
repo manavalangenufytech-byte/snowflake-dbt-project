@@ -1,0 +1,44 @@
+{{
+    config(
+        materialized = 'table',
+        alias        = 'BRONZE_ORDERS'
+    )
+}}
+
+SELECT
+    UPPER(TRIM(ORDER_ID))       AS ORDER_ID,
+    UPPER(TRIM(CUSTOMER_ID))    AS CUSTOMER_ID,
+    ORDER_DATE,
+    ORDER_STATUS,
+    SHIPPING_ADDRESS,
+    SHIPPING_CITY,
+    SHIPPING_STATE,
+    SHIPPING_COUNTRY,
+    SHIPPING_POSTAL,
+    SHIPPING_METHOD,
+    SHIPPING_COST,
+    DISCOUNT_CODE,
+    DISCOUNT_AMOUNT,
+    TAX_AMOUNT,
+    TOTAL_AMOUNT,
+    CURRENCY_CODE,
+    NOTES,
+    CREATED_AT,
+    UPDATED_AT,
+    SRC_FILE_NAME,
+    LOAD_TIMESTAMP              AS RAW_LOAD_TIMESTAMP,
+    BATCH_ID                    AS RAW_BATCH_ID,
+    CURRENT_TIMESTAMP()         AS BRONZE_LOAD_TIMESTAMP
+
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY UPPER(TRIM(ORDER_ID))
+            ORDER BY LOAD_TIMESTAMP DESC
+        ) AS RN
+    FROM {{ source('RAW', 'RAW_ORDERS') }}
+    WHERE ORDER_ID IS NOT NULL
+      AND TRIM(ORDER_ID) != ''
+)
+WHERE RN = 1

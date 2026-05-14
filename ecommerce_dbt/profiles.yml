@@ -1,0 +1,29 @@
+ecommerce_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: DEV_ROLE
+      warehouse: DEV_WH
+      database: DEV_2_BRONZE_DB
+      schema: ECOMMERCE
+      threads: 8
+      query_tag: BRONZE_LAYER
+      
+    bronze:
+      type: snowflake
+      role: DEV_ROLE
+      warehouse: DEV_WH
+      database: DEV_3_SILVER_DB
+      schema: ECOMMERCE
+      threads: 8
+      query_tag: SILVER_LAYER
+
+    gold:
+      type: snowflake
+      role: DEV_ROLE
+      warehouse: DEV_WH
+      database: DEV_4_GOLD_DB
+      schema: SALES_ANALYTICS
+      threads: 8
+      query_tag: GOLD_LAYER

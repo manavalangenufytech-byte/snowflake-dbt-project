@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: RAW
+    database: DEV_1_RAW_DB
+    schema: ECOMMERCE
+    tables:
+      - name: RAW_CUSTOMERS
+      - name: RAW_PRODUCTS
+      - name: RAW_ORDERS
+      - name: RAW_ORDER_ITEMS
+      - name: RAW_PAYMENTS

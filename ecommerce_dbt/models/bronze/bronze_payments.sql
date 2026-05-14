@@ -1,0 +1,39 @@
+{{
+    config(
+        materialized = 'table',
+        alias        = 'BRONZE_PAYMENTS'
+    )
+}}
+
+SELECT
+    UPPER(TRIM(PAYMENT_ID))     AS PAYMENT_ID,
+    UPPER(TRIM(ORDER_ID))       AS ORDER_ID,
+    UPPER(TRIM(CUSTOMER_ID))    AS CUSTOMER_ID,
+    PAYMENT_METHOD,
+    PAYMENT_GATEWAY,
+    GATEWAY_TXN_ID,
+    PAYMENT_STATUS,
+    PAYMENT_DATE,
+    AMOUNT,
+    CURRENCY_CODE,
+    FAILURE_REASON,
+    REFUND_AMOUNT,
+    REFUND_DATE,
+    CREATED_AT,
+    SRC_FILE_NAME,
+    LOAD_TIMESTAMP              AS RAW_LOAD_TIMESTAMP,
+    BATCH_ID                    AS RAW_BATCH_ID,
+    CURRENT_TIMESTAMP()         AS BRONZE_LOAD_TIMESTAMP
+
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY UPPER(TRIM(PAYMENT_ID))
+            ORDER BY LOAD_TIMESTAMP DESC
+        ) AS RN
+    FROM {{ source('RAW', 'RAW_PAYMENTS') }}
+    WHERE PAYMENT_ID IS NOT NULL
+      AND TRIM(PAYMENT_ID) != ''
+)
+WHERE RN = 1

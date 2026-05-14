@@ -1,0 +1,40 @@
+{{
+    config(
+        materialized = 'table',
+        alias        = 'BRONZE_PRODUCTS'
+    )
+}}
+
+SELECT
+    UPPER(TRIM(PRODUCT_ID))     AS PRODUCT_ID,
+    PRODUCT_NAME,
+    PRODUCT_DESCRIPTION,
+    CATEGORY,
+    SUB_CATEGORY,
+    BRAND,
+    SKU,
+    UNIT_PRICE,
+    COST_PRICE,
+    STOCK_QUANTITY,
+    WEIGHT_KG,
+    IS_ACTIVE,
+    CREATED_DATE,
+    UPDATED_DATE,
+    SUPPLIER_ID,
+    SRC_FILE_NAME,
+    LOAD_TIMESTAMP              AS RAW_LOAD_TIMESTAMP,
+    BATCH_ID                    AS RAW_BATCH_ID,
+    CURRENT_TIMESTAMP()         AS BRONZE_LOAD_TIMESTAMP
+
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY UPPER(TRIM(PRODUCT_ID))
+            ORDER BY LOAD_TIMESTAMP DESC
+        ) AS RN
+    FROM {{ source('RAW', 'RAW_PRODUCTS') }}
+    WHERE PRODUCT_ID IS NOT NULL
+      AND TRIM(PRODUCT_ID) != ''
+)
+WHERE RN = 1

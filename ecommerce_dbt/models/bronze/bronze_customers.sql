@@ -1,0 +1,41 @@
+{{
+    config(
+        materialized = 'table',
+        alias        = 'BRONZE_CUSTOMERS'
+    )
+}}
+
+SELECT
+    UPPER(TRIM(CUSTOMER_ID))    AS CUSTOMER_ID,
+    FIRST_NAME,
+    LAST_NAME,
+    EMAIL,
+    PHONE,
+    DATE_OF_BIRTH,
+    GENDER,
+    ADDRESS_LINE1,
+    ADDRESS_LINE2,
+    CITY,
+    STATE,
+    COUNTRY,
+    POSTAL_CODE,
+    REGISTRATION_DATE,
+    CUSTOMER_SEGMENT,
+    IS_ACTIVE,
+    SRC_FILE_NAME,
+    LOAD_TIMESTAMP              AS RAW_LOAD_TIMESTAMP,
+    BATCH_ID                    AS RAW_BATCH_ID,
+    CURRENT_TIMESTAMP()         AS BRONZE_LOAD_TIMESTAMP
+
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY UPPER(TRIM(CUSTOMER_ID))
+            ORDER BY LOAD_TIMESTAMP DESC
+        ) AS RN
+    FROM {{ source('RAW', 'RAW_CUSTOMERS') }}
+    WHERE CUSTOMER_ID IS NOT NULL
+      AND TRIM(CUSTOMER_ID) != ''
+)
+WHERE RN = 1
